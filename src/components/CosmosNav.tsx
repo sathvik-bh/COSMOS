@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Beaker, BookOpen, Compass, Settings as SettingsIcon, Sun, X } from 'lucide-react';
+import { Beaker, BookOpen, Compass, Rocket, Settings as SettingsIcon, Sun, X } from 'lucide-react';
 import { useCosmos } from '../store';
 import { goTo, goToChapter } from '../lib/scroll';
 import { audio } from '../lib/audio';
@@ -23,6 +23,7 @@ export function CosmosNav() {
   const setExplorer = useCosmos((s) => s.setExplorer);
   const select = useCosmos((s) => s.select);
   const setSettingsOpen = useCosmos((s) => s.setSettingsOpen);
+  const setSimulatorOpen = useCosmos((s) => s.setSimulatorOpen);
 
   useEffect(() => {
     if (!open) return;
@@ -69,6 +70,17 @@ export function CosmosNav() {
         setExplorer(false);
         goTo('#sandbox');
         audio.blip(520);
+      },
+    },
+    {
+      id: 'spaceflight',
+      label: 'Spaceflight Simulator',
+      hint: 'Pilot a spacecraft through the solar system.',
+      icon: Rocket,
+      status: 'live',
+      run: () => {
+        setSimulatorOpen(true);
+        audio.blip(700);
       },
     },
     {

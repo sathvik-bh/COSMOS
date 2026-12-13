@@ -6,6 +6,7 @@ import { Journey } from './components/Journey';
 const GravitySandbox = lazy(() => import('./components/GravitySandbox').then((m) => ({ default: m.GravitySandbox })));
 const ScaleExplorer = lazy(() => import('./components/ScaleExplorer').then((m) => ({ default: m.ScaleExplorer })));
 const Closing = lazy(() => import('./components/Closing').then((m) => ({ default: m.Closing })));
+const SpaceflightSimulator = lazy(() => import('./components/SpaceflightSimulator').then((m) => ({ default: m.SpaceflightSimulator })));
 import { InfoPanel } from './components/InfoPanel';
 import { SolarDock } from './components/SolarDock';
 import { CosmosNav } from './components/CosmosNav';
@@ -21,6 +22,18 @@ export default function App() {
   const introDone = useCosmos((s) => s.introDone);
   const chapter = useCosmos((s) => s.chapter);
   const setJourneyActive = useCosmos((s) => s.setJourneyActive);
+  const simulatorOpen = useCosmos((s) => s.simulatorOpen);
+
+  useEffect(() => {
+    if (simulatorOpen) setJourneyActive(false);
+    else {
+      const journey = document.getElementById('journey');
+      if (journey) {
+        const r = journey.getBoundingClientRect();
+        setJourneyActive(r.top < window.innerHeight && r.bottom > 0);
+      }
+    }
+  }, [simulatorOpen, setJourneyActive]);
 
   useEffect(() => {
     setReduced(reduced);
@@ -74,6 +87,12 @@ export default function App() {
           <Closing />
         </Suspense>
       </main>
+
+      {simulatorOpen && (
+        <Suspense fallback={null}>
+          <SpaceflightSimulator />
+        </Suspense>
+      )}
 
       <InfoPanel />
     </>

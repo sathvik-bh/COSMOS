@@ -1,4 +1,4 @@
-# COSMOS — Beyond the Observable Universe (V1.1)
+# COSMOS — Beyond the Observable Universe (V1.3)
 
 An interactive, scroll-driven 3D journey from Earth to the edge of the observable
 universe. Built with React, TypeScript, Three.js (React Three Fiber), GSAP
@@ -179,6 +179,20 @@ See [ASSETS.md](./ASSETS.md) for texture licences and source links. Figures are
 rounded from NASA/ESA public fact sheets. Nebulae, the black hole lensing and
 the galaxy are artistic visualisations, not photographs; the interface says so
 where it matters.
+
+## Spaceflight Simulator (V1.3)
+
+A playable 3D flight module reachable from module navigation.
+
+- Three spacecraft: Pathfinder, Velocity, Titan, with distinct handling.
+- Flight modes: Assisted (auto-stabilization) and Newtonian (persistent momentum).
+- Controls: W/S thrust, A/D yaw, Q/E roll, mouse look, Space/Ctrl vertical, Shift boost, X brake, C camera, M map, H home, Esc pause.
+- Four cameras: chase, first-person, cinematic, free-look.
+- Destinations include planets, Moon, Pluto, Sun, space station. Autopilot and hyperspace travel.
+- Space station docking with distance/alignment/velocity checks.
+- Exploration missions stored in localStorage.
+- Lazy-loaded; adaptive quality; FPS diagnostic.
+- Simplified educational physics; artistic distance compression; hyperspace is fictional.
 
 ## Known limitations
 

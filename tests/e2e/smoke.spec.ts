@@ -72,5 +72,18 @@ test('production smoke: skip the intro, visit six chapters, open the explorer', 
     await expect(page.getByRole('dialog', { name: 'COSMOS modules' })).toHaveCount(0);
   });
 
+  await test.step('spaceflight simulator opens and exits', async () => {
+    await page.getByRole('button', { name: 'Open module navigation' }).click();
+    const dialog = page.getByRole('dialog', { name: 'COSMOS modules' });
+    await expect(dialog).toBeVisible();
+    const sfBtn = dialog.getByRole('button', { name: /Spaceflight Simulator/ });
+    await expect(sfBtn).toBeEnabled();
+    await sfBtn.click();
+    await page.getByRole('button', { name: 'Launch' }).click();
+    await expect(page.locator('canvas[data-engine^="three.js"]')).toBeVisible();
+    await page.getByRole('button', { name: 'Exit' }).click();
+    await expect(page.locator('canvas[data-engine^="three.js"]')).toHaveCount(1);
+  });
+
   expect(errors, `The page reported errors:\n${errors.join('\n')}`).toEqual([]);
 });

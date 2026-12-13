@@ -13,7 +13,13 @@
 - Cross-links from the explorer and journey chapters to encyclopedia entries.
 - Offline-friendly cached content.
 
-## V1.3 — Cosmic Laboratory expansion
+## V1.3 — Spaceflight Simulator (implemented)
+
+- Playable 3D spaceflight simulator with three spacecraft.
+- Assisted and Newtonian flight modes.
+- Four camera modes, cockpit HUD, destination navigation, autopilot, hyperspace, station docking, missions.
+
+## V1.3 — Cosmic Laboratory expansion (deferred)
 
 - Extended gravity presets and 3D (not 2D) sandbox experiments.
 - Measurement tools: distance, angle, time dilation approximations.

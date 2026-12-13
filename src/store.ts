@@ -53,6 +53,10 @@ type CosmosState = {
   journeyActive: boolean;
   setJourneyActive: (v: boolean) => void;
 
+  /* Spaceflight simulator */
+  simulatorOpen: boolean;
+  setSimulatorOpen: (v: boolean) => void;
+
   reduced: boolean;
   setReduced: (v: boolean) => void;
 };
@@ -101,6 +105,9 @@ export const useCosmos = create<CosmosState>((set) => ({
 
   journeyActive: true,
   setJourneyActive: (v) => set({ journeyActive: v }),
+
+  simulatorOpen: false,
+  setSimulatorOpen: (v) => set({ simulatorOpen: v }),
 
   reduced: false,
   setReduced: (v) => set({ reduced: v }),

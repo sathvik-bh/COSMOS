@@ -1,5 +1,12 @@
 # Changelog
 
+## V1.3 — December 2026
+
+### Added
+- Spaceflight Simulator module: three spacecraft, flight physics, four cameras, cockpit HUD, destinations, autopilot, hyperspace, space station docking, missions, diagnostics.
+- Unit tests for flight physics.
+- Playwright smoke coverage for simulator entry and exit.
+
 ## V1.1 — December 2026
 
 ### Changed
