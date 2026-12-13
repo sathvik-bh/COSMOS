@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { makeRandom } from '../lib/math';
@@ -23,26 +23,26 @@ export function GalaxyScene({ count, reduced }: { count: number; reduced: boolea
 
     for (let i = 0; i < count; i++) {
       // A third of the stars form the central bulge.
-      const bulge = rand() < 0.24;
+      const bulge = rand() < 0.22;
       const arm = Math.floor(rand() * ARMS);
-      const t = bulge ? Math.pow(rand(), 2.2) : Math.pow(rand(), 0.7);
+      const t = bulge ? Math.pow(rand(), 2.6) : Math.pow(rand(), 0.62);
       const r = t * RADIUS;
-      const spread = bulge ? 0.4 : 0.14 + t * 0.38;
+      const spread = bulge ? 0.35 : 0.1 + t * 0.32;
       const angle =
         arm * ((Math.PI * 2) / ARMS) +
-        r * 0.62 +
+        r * 0.58 +
         (rand() - 0.5) * spread +
         (bulge ? rand() * Math.PI * 2 : 0);
 
-      const jitter = bulge ? Math.pow(rand(), 1.6) * 1.5 : (rand() - 0.5) * 0.45;
+      const jitter = bulge ? Math.pow(rand(), 1.6) * 1.3 : (rand() - 0.5) * 0.32;
       positions[i * 3] = Math.cos(angle) * (r + jitter);
       positions[i * 3 + 1] = (rand() - 0.5) * (bulge ? 1.4 : 0.42) * (1 - t * 0.5);
       positions[i * 3 + 2] = Math.sin(angle) * (r + jitter);
 
-      const mix = Math.pow(t, 0.6);
+      const mix = Math.pow(t, 0.55);
       c.copy(warm).lerp(cool, mix);
-      if (rand() > 0.9) c.lerp(white, 0.6);
-      const b = 0.45 + rand() * 0.55;
+      if (rand() > 0.92) c.lerp(white, 0.7);
+      const b = 0.5 + rand() * 0.5;
       colors[i * 3] = c.r * b;
       colors[i * 3 + 1] = c.g * b;
       colors[i * 3 + 2] = c.b * b;
@@ -53,6 +53,8 @@ export function GalaxyScene({ count, reduced }: { count: number; reduced: boolea
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     return geo;
   }, [count]);
+
+  useEffect(() => () => { geometry.dispose(); }, [geometry]);
 
   useFrame((_, delta) => {
     if (galaxy.current && !reduced) galaxy.current.rotation.y += Math.min(delta, 0.05) * 0.012;

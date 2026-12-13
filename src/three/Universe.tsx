@@ -61,8 +61,8 @@ function LoadingHint() {
   if (!active) return null;
   return (
     <div className="panel pointer-events-none fixed right-4 bottom-20 z-20 w-[9rem] px-3 py-2 sm:right-6">
-      <p className="mono flex items-center justify-between text-[0.45rem] text-dust/70">
-        Loading <span className="text-ion tabular">{Math.round(progress)}%</span>
+      <p className="mono flex items-center justify-between text-[0.45rem] text-haze/80">
+        Loading scene <span className="text-ion tabular">{Math.round(progress)}%</span>
       </p>
       <span className="mt-1.5 block h-px w-full bg-white/15">
         <span
@@ -122,7 +122,8 @@ export function Universe() {
           >
             <color attach="background" args={['#04060b']} />
             <Suspense fallback={null}>
-              <Starfield count={stars} />
+              <Starfield count={Math.round(stars * 0.65)} radius={120} size={0.85} tintMode="neutral" />
+              <Starfield count={Math.round(stars * 0.35)} radius={240} size={1.5} opacity={0.75} tintMode="cool" />
               {introDone ? <Scene chapter={chapter} /> : <DistantGalaxy reduced={reduced} />}
             </Suspense>
             <CameraRig />

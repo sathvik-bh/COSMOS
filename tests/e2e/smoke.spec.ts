@@ -57,5 +57,20 @@ test('production smoke: skip the intro, visit six chapters, open the explorer', 
     await expect(page.getByRole('button', { name: 'Free camera' })).toBeVisible();
   });
 
+  await test.step('module navigation opens and lists the five modules', async () => {
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Open module navigation' }).click();
+    const dialog = page.getByRole('dialog', { name: 'COSMOS modules' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText('Cosmic Journey')).toBeVisible();
+    await expect(dialog.getByText('Solar System Explorer')).toBeVisible();
+    await expect(dialog.getByText('Cosmic Laboratory')).toBeVisible();
+    await expect(dialog.getByText('Space Encyclopedia')).toBeVisible();
+    await expect(dialog.getByText('Settings')).toBeVisible();
+    await expect(dialog.getByRole('button', { name: /Space Encyclopedia/ })).toBeDisabled();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'COSMOS modules' })).toHaveCount(0);
+  });
+
   expect(errors, `The page reported errors:\n${errors.join('\n')}`).toEqual([]);
 });

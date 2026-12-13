@@ -42,6 +42,14 @@ type CosmosState = {
   infoOpen: boolean;
   setInfoOpen: (v: boolean) => void;
 
+  /* Settings sheet */
+  settingsOpen: boolean;
+  setSettingsOpen: (v: boolean) => void;
+
+  /* Module navigation */
+  navOpen: boolean;
+  setNavOpen: (v: boolean) => void;
+
   journeyActive: boolean;
   setJourneyActive: (v: boolean) => void;
 
@@ -84,6 +92,12 @@ export const useCosmos = create<CosmosState>((set) => ({
 
   infoOpen: false,
   setInfoOpen: (v) => set({ infoOpen: v }),
+
+  settingsOpen: false,
+  setSettingsOpen: (v) => set({ settingsOpen: v }),
+
+  navOpen: false,
+  setNavOpen: (v) => set({ navOpen: v }),
 
   journeyActive: true,
   setJourneyActive: (v) => set({ journeyActive: v }),

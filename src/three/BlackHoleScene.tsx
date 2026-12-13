@@ -39,7 +39,7 @@ void main() {
 
   // Gravitational lensing approximation: the sample point is pushed outward,
   // so background stars smear around the shadow into a ring.
-  float bend = 0.055 / (r * r + 0.012);
+  float bend = 0.072 / (r * r + 0.015);
   vec2 warped = uv * (1.0 + bend);
 
   vec3 col = vec3(0.0);

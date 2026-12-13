@@ -30,33 +30,54 @@ const ORBIT_POINTS = Array.from({ length: 128 }, (_, i) => {
 
 /** A fresnel shell: the atmosphere rim. */
 function Atmosphere() {
-  const uniforms = useMemo(() => ({ uColor: { value: new THREE.Color('#4f9dff') } }), []);
+  const uniforms = useMemo(
+    () => ({
+      uColor: { value: new THREE.Color('#6fb6ff') },
+      uSun: { value: new THREE.Vector3(5, 2.2, 3) },
+    }),
+    [],
+  );
   return (
-    <mesh scale={1.045}>
-      <sphereGeometry args={[R, 64, 64]} />
-      <shaderMaterial
-        uniforms={uniforms}
-        vertexShader={`
-          varying vec3 vNormal;
-          void main() {
-            vNormal = normalize(normalMatrix * normal);
-            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-          }
-        `}
-        fragmentShader={`
-          uniform vec3 uColor;
-          varying vec3 vNormal;
-          void main() {
-            float rim = pow(0.72 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 3.2);
-            gl_FragColor = vec4(uColor * rim * 1.9, rim);
-          }
-        `}
-        side={THREE.BackSide}
-        transparent
-        depthWrite={false}
-        blending={THREE.AdditiveBlending}
-      />
-    </mesh>
+    <>
+      <mesh scale={1.06}>
+        <sphereGeometry args={[R, 64, 64]} />
+        <shaderMaterial
+          uniforms={uniforms}
+          vertexShader={`
+            varying vec3 vNormal;
+            varying vec3 vWorld;
+            void main() {
+              vNormal = normalize(normalMatrix * normal);
+              vWorld = (modelMatrix * vec4(position, 1.0)).xyz;
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+          `}
+          fragmentShader={`
+            uniform vec3 uColor;
+            uniform vec3 uSun;
+            varying vec3 vNormal;
+            varying vec3 vWorld;
+            void main() {
+              vec3 n = normalize(vNormal);
+              vec3 v = vec3(0.0, 0.0, 1.0);
+              float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0);
+              float sunDot = max(dot(normalize(vWorld), normalize(uSun)), 0.0);
+              vec3 day = mix(vec3(0.25, 0.45, 0.95), vec3(0.55, 0.75, 1.0), sunDot);
+              float alpha = rim * (0.55 + sunDot * 0.45);
+              gl_FragColor = vec4(day * alpha * 1.6, alpha * 0.85);
+            }
+          `}
+          side={THREE.BackSide}
+          transparent
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+        />
+      </mesh>
+      <mesh scale={1.12}>
+        <sphereGeometry args={[R, 48, 48]} />
+        <meshBasicMaterial color="#4f9dff" transparent opacity={0.06} side={THREE.BackSide} depthWrite={false} />
+      </mesh>
+    </>
   );
 }
 
@@ -75,7 +96,7 @@ export function EarthScene({ reduced }: { reduced: boolean }) {
   useEffect(() => {
     [day, night, clouds, moonMap].forEach((t) => {
       t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = 4;
+      t.anisotropy = 8;
       t.needsUpdate = true;
     });
   }, [day, night, clouds, moonMap]);

@@ -1,4 +1,4 @@
-# COSMOS — Beyond the Observable Universe
+# COSMOS — Beyond the Observable Universe (V1.1)
 
 An interactive, scroll-driven 3D journey from Earth to the edge of the observable
 universe. Built with React, TypeScript, Three.js (React Three Fiber), GSAP
@@ -88,6 +88,13 @@ Drag and drop the `dist` folder into Netlify, or connect the repository with:
 - Node version: 20 or newer
 
 A `netlify.toml` is included with those settings.
+
+## What is new in V1.1
+
+- Responsive module navigation (Cosmic Journey, Solar System Explorer, Cosmic Laboratory, Space Encyclopedia, Settings).
+- Refined planetary lighting, Saturn rings, Sun corona and star fields.
+- Improved UI contrast, tooltips and tablet layouts.
+- Lazy-loaded below-the-fold sections and geometry disposal.
 
 ## What is in it
 

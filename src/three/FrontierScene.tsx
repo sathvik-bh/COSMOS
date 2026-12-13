@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { makeRandom } from '../lib/math';
@@ -69,6 +69,11 @@ export function FrontierScene({ reduced }: { reduced: boolean }) {
 
     return { nodes, pointsGeo, linesGeo };
   }, []);
+
+  useEffect(() => () => {
+    web.pointsGeo.dispose();
+    web.linesGeo.dispose();
+  }, [web]);
 
   useFrame((_, delta) => {
     if (group.current && !reduced) group.current.rotation.y += Math.min(delta, 0.05) * 0.006;

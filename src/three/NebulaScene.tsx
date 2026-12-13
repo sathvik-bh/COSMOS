@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { makeRandom } from '../lib/math';
@@ -132,6 +132,8 @@ export function NebulaScene({
   }, []);
 
   const star = useMemo(starTexture, []);
+
+  useEffect(() => () => { dustGeo.dispose(); }, [dustGeo]);
 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;

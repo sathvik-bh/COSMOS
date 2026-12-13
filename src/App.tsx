@@ -1,13 +1,14 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { Intro } from './components/Intro';
 import { Hud } from './components/Hud';
 import { Universe } from './three/Universe';
 import { Journey } from './components/Journey';
-import { GravitySandbox } from './components/GravitySandbox';
-import { ScaleExplorer } from './components/ScaleExplorer';
-import { Closing } from './components/Closing';
+const GravitySandbox = lazy(() => import('./components/GravitySandbox').then((m) => ({ default: m.GravitySandbox })));
+const ScaleExplorer = lazy(() => import('./components/ScaleExplorer').then((m) => ({ default: m.ScaleExplorer })));
+const Closing = lazy(() => import('./components/Closing').then((m) => ({ default: m.Closing })));
 import { InfoPanel } from './components/InfoPanel';
 import { SolarDock } from './components/SolarDock';
+import { CosmosNav } from './components/CosmosNav';
 import { AdaptiveQuality } from './components/AdaptiveQuality';
 import { useReducedMotion } from './hooks/useEnvironment';
 import { startScroll } from './lib/scroll';
@@ -62,13 +63,16 @@ export default function App() {
       <Universe />
       <Intro />
       <Hud />
+      <CosmosNav />
       {introDone && chapter === 1 && <SolarDock />}
 
       <main className="relative z-10">
         <Journey />
-        <GravitySandbox />
-        <ScaleExplorer />
-        <Closing />
+        <Suspense fallback={null}>
+          <GravitySandbox />
+          <ScaleExplorer />
+          <Closing />
+        </Suspense>
       </main>
 
       <InfoPanel />

@@ -44,6 +44,7 @@ export function SolarDock() {
             togglePaused();
             audio.blip(420);
           }}
+          title={paused ? 'Resume orbits' : 'Pause orbits'}
           aria-label={paused ? 'Resume orbits' : 'Pause orbits'}
           aria-pressed={paused}
           className="grid size-9 place-items-center rounded-full border border-white/20 text-white transition-colors hover:border-ion hover:text-ion"
@@ -72,6 +73,7 @@ export function SolarDock() {
         <button
           type="button"
           onClick={toggleOrbits}
+          title="Toggle orbit lines"
           aria-pressed={orbits}
           className={`rounded-[4px] px-2 py-2 font-mono text-[0.55rem] tracking-[0.1em] uppercase transition-colors ${
             orbits ? 'bg-white/10 text-white' : 'text-dust hover:text-white'
@@ -82,6 +84,7 @@ export function SolarDock() {
         <button
           type="button"
           onClick={toggleRelative}
+          title="Toggle artistic or relative scale"
           aria-pressed={relative}
           className={`rounded-[4px] px-2 py-2 font-mono text-[0.55rem] tracking-[0.1em] uppercase transition-colors ${
             relative ? 'bg-white/10 text-white' : 'text-dust hover:text-white'

@@ -85,6 +85,8 @@ export function SolarSystemScene({
   const cameraNonce = useCosmos((s) => s.cameraNonce);
 
   const camera = useThree((s) => s.camera);
+  const sunGroup = useRef<THREE.Group>(null);
+  const corona = useRef<THREE.Sprite>(null);
   const controlsRef = useRef<React.ComponentRef<typeof OrbitControls>>(null);
   const anchors = useRef<Record<string, THREE.Group | null>>({});
   const meshes = useRef<Record<string, THREE.Mesh | null>>({});
@@ -94,15 +96,21 @@ export function SolarSystemScene({
   const sim = useRef(4);
 
   useEffect(() => {
-    [sunMap, ringMap].forEach((t) => {
+    textures.forEach((t) => {
       t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = 4;
+      t.anisotropy = 8;
     });
-  }, [sunMap, ringMap]);
+  }, [textures]);
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
+    const t = state.clock.elapsedTime;
     const d = Math.min(delta, 0.05);
     morph.current = THREE.MathUtils.damp(morph.current, relative ? 1 : 0, 4, d);
+    if (sunGroup.current && !reduced) sunGroup.current.rotation.y += d * 0.02;
+    if (corona.current) {
+      const s = 16 + Math.sin(t * 0.6) * 1.2;
+      corona.current.scale.set(s, s, 1);
+    }
     if (!paused) sim.current += d * speed * 0.55;
     const m = morph.current;
 
@@ -188,7 +196,7 @@ export function SolarSystemScene({
       <hemisphereLight args={['#a9c8ff', '#0a101c', 0.55]} />
       <pointLight position={[0, 0, 0]} intensity={38} decay={1.15} distance={140} color="#fff2da" />
 
-      <group>
+      <group ref={sunGroup}>
         <mesh>
           <sphereGeometry args={[1.5, 64, 64]} />
           <meshBasicMaterial map={sunMap} color="#ffffff" />
@@ -203,7 +211,7 @@ export function SolarSystemScene({
             blending={THREE.AdditiveBlending}
           />
         </sprite>
-        <sprite scale={[16, 16, 1]}>
+        <sprite ref={corona} scale={[16, 16, 1]}>
           <spriteMaterial
             map={glow}
             color="#ff9b52"
@@ -223,7 +231,7 @@ export function SolarSystemScene({
         return (
           <group key={p.id}>
             <group ref={(el) => void (orbitLines.current[p.id] = el)}>
-              {orbits && <Line points={points} color="#7f93b4" transparent opacity={0.22} lineWidth={1} />}
+              {orbits && <Line points={points} color="#9fb4d8" transparent opacity={0.34} lineWidth={1} />}
             </group>
             <group ref={(el) => void (anchors.current[p.id] = el)}>
               <group ref={(el) => void (labels.current[p.id] = el)}>
@@ -231,9 +239,10 @@ export function SolarSystemScene({
                   <button
                     type="button"
                     onClick={() => pick(p.id)}
-                    className={`mono rounded-full px-1.5 py-0.5 text-[0.5rem] whitespace-nowrap transition-colors ${
-                      selected === p.id ? 'bg-ion/25 text-white' : 'text-haze/75 hover:text-white'
-                    } ${quality === 'low' ? 'hidden' : 'hidden md:block'}`}
+                    title={`${p.name}: open planetary file`}
+                    className={`mono rounded-full border border-white/15 bg-void/60 px-2 py-0.5 text-[0.45rem] whitespace-nowrap backdrop-blur-sm transition-colors ${
+                      selected === p.id ? 'border-ion/60 bg-ion/20 text-white' : 'text-haze/90 hover:border-white/40 hover:text-white'
+                    }`}
                   >
                     {p.name}
                   </button>
@@ -259,12 +268,17 @@ export function SolarSystemScene({
                 {p.ring && (
                   <mesh rotation={[-Math.PI / 2, 0, 0]} scale={[1, 1, 1]}>
                     <ringGeometry args={[p.displayRadius * 1.35, p.displayRadius * 2.25, 128]} />
-                    <meshBasicMaterial
-                      map={ringMap}
+                    <meshStandardMaterial
+                      alphaMap={ringMap}
+                      color="#e8dfc8"
                       transparent
-                      opacity={0.9}
+                      opacity={0.92}
                       side={THREE.DoubleSide}
                       depthWrite={false}
+                      roughness={0.85}
+                      metalness={0.02}
+                      emissive="#c9b08a"
+                      emissiveIntensity={0.12}
                     />
                   </mesh>
                 )}

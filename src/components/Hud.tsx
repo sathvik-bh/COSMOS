@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import {
   ChevronDown,
+  Compass,
   Expand,
   House,
   Info,
@@ -48,8 +49,11 @@ export function Hud() {
   const select = useCosmos((s) => s.select);
   const reduced = useCosmos((s) => s.reduced);
   const journeyActive = useCosmos((s) => s.journeyActive);
+  const settings = useCosmos((s) => s.settingsOpen);
+  const setSettings = useCosmos((s) => s.setSettingsOpen);
+  const navOpen = useCosmos((s) => s.navOpen);
+  const setNavOpen = useCosmos((s) => s.setNavOpen);
 
-  const [settings, setSettings] = useState(false);
   const [full, setFull] = useState(false);
   const bar = useRef<HTMLSpanElement>(null);
   const pct = useRef<HTMLSpanElement>(null);
@@ -143,6 +147,7 @@ export function Hud() {
       if (key === 'escape') {
         setInfoOpen(false);
         setSettings(false);
+        setNavOpen(false);
         return;
       }
       if (key === 'e') openExplorer();
@@ -175,18 +180,31 @@ export function Hud() {
           className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-24 bg-[linear-gradient(to_bottom,rgba(4,6,11,0.92),rgba(4,6,11,0))]"
         />
         <div className="flex items-center justify-between gap-4 px-4 pt-4 sm:px-6 md:px-[3vw]">
-          <button
-            type="button"
-            onClick={() => {
-              setExplorer(false);
-              goTo(0);
-            }}
-            className="flex items-center gap-2.5 text-white"
-            aria-label="COSMOS — back to the beginning"
-          >
-            <Orbit className="size-4 text-ion" />
-            <span className="font-display text-[0.75rem] tracking-[0.34em] uppercase">Cosmos</span>
-          </button>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setNavOpen(true)}
+              aria-label="Open module navigation"
+              aria-expanded={navOpen}
+              title="Open module navigation"
+              className="grid size-9 place-items-center rounded-full border border-white/10 text-haze/80 transition-colors hover:border-white/40 hover:text-white"
+            >
+              <Compass className="size-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setExplorer(false);
+                goTo(0);
+              }}
+              className="flex items-center gap-2.5 text-white"
+              aria-label="COSMOS — back to the beginning"
+              title="Return to the beginning"
+            >
+              <Orbit className="size-4 text-ion" />
+              <span className="font-display text-[0.75rem] tracking-[0.34em] uppercase">Cosmos</span>
+            </button>
+          </div>
 
           <nav
             aria-label="Chapters"
@@ -198,8 +216,9 @@ export function Hud() {
                 type="button"
                 onClick={() => jump(i)}
                 aria-current={i === chapter ? 'true' : undefined}
+                title={c.id === 'solar-system' ? 'Solar system' : c.id === 'milky-way' ? 'Milky Way' : c.id === 'nebulae' ? 'Nebulae' : c.id === 'black-holes' ? 'Event horizon' : c.id === 'frontier' ? 'Frontier' : 'Earth'}
                 className={`group flex items-center gap-2 rounded-full px-3 py-1.5 font-mono text-[0.5rem] tracking-[0.14em] uppercase transition-colors ${
-                  i === chapter ? 'bg-white/10 text-white' : 'text-dust/60 hover:text-white'
+                  i === chapter ? 'bg-white/10 text-white' : 'text-haze/70 hover:text-white'
                 }`}
               >
                 <span className={i === chapter ? 'text-ion' : 'text-dust/40'}>
@@ -225,7 +244,7 @@ export function Hud() {
             </button>
             <button
               type="button"
-              onClick={() => setSettings((v) => !v)}
+              onClick={() => setSettings(!settings)}
               aria-label="Mission controls"
               aria-expanded={settings}
               className={`grid size-9 place-items-center rounded-full border transition-colors ${
@@ -240,7 +259,7 @@ export function Hud() {
 
       {/* Bottom telemetry + dock */}
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex items-end justify-between gap-4 px-4 pb-4 sm:px-6 md:px-[3vw] md:pb-5">
-        <div className={`w-[14rem] ${journeyActive ? 'hidden md:block' : 'hidden'}`}>
+        <div className={`w-[14rem] ${journeyActive ? 'hidden lg:block' : 'hidden'}`}>
           <p className="mono text-[0.5rem] text-dust/50">
             Chapter {String(chapter + 1).padStart(2, '0')} / 06
           </p>
