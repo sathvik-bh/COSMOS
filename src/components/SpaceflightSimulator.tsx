@@ -31,6 +31,8 @@ const CAMERA_MODES = ['chase', 'firstperson', 'cinematic', 'freelook'] as const;
 
 export function SpaceflightSimulator() {
   const setSimulatorOpen = useCosmos((s) => s.setSimulatorOpen);
+  const setExplorationOpen = useCosmos((s) => s.setExplorationOpen);
+  const setLandingBody = useCosmos((s) => s.setLandingBody);
   const quality = useCosmos((s) => s.quality);
   const reduced = useCosmos((s) => s.reduced);
 
@@ -89,6 +91,14 @@ export function SpaceflightSimulator() {
   };
 
   const exit = () => {
+    setSimulatorOpen(false);
+  };
+
+  const exploreSurface = () => {
+    const map: Record<string, string> = { moon: 'moon', mars: 'mars', mercury: 'mercury' };
+    const body = (selectedDest && map[selectedDest]) || 'moon';
+    setLandingBody(body);
+    setExplorationOpen(true);
     setSimulatorOpen(false);
   };
 
@@ -244,9 +254,10 @@ export function SpaceflightSimulator() {
           <button type="button" onClick={() => setShowMap((v) => !v)} className="pointer-events-auto mt-2 w-full rounded-[3px] border border-white/10 px-2 py-1 font-mono text-[0.5rem] uppercase text-haze hover:text-white">
             {showMap ? 'Hide map' : 'Open map (M)'}
           </button>
-          <button
-            type="button"
-            onClick={() => setAutopilot((v) => !v)}
+                    <button type="button" onClick={exploreSurface} className="pointer-events-auto mt-1 w-full rounded-[3px] border border-white/10 px-2 py-1 font-mono text-[0.5rem] uppercase text-haze hover:text-white">
+            Explore surface
+          </button>
+          <button type="button" onClick={() => setAutopilot((v) => !v)}
             className="pointer-events-auto mt-1 w-full rounded-[3px] border border-white/10 px-2 py-1 font-mono text-[0.5rem] uppercase text-haze hover:text-white"
           >
             {autopilot ? 'Cancel autopilot' : 'Autopilot to dest'}

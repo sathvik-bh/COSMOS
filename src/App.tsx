@@ -7,6 +7,7 @@ const GravitySandbox = lazy(() => import('./components/GravitySandbox').then((m)
 const ScaleExplorer = lazy(() => import('./components/ScaleExplorer').then((m) => ({ default: m.ScaleExplorer })));
 const Closing = lazy(() => import('./components/Closing').then((m) => ({ default: m.Closing })));
 const SpaceflightSimulator = lazy(() => import('./components/SpaceflightSimulator').then((m) => ({ default: m.SpaceflightSimulator })));
+const PlanetaryExploration = lazy(() => import('./components/PlanetaryExploration').then((m) => ({ default: m.PlanetaryExploration })));
 import { InfoPanel } from './components/InfoPanel';
 import { SolarDock } from './components/SolarDock';
 import { CosmosNav } from './components/CosmosNav';
@@ -23,9 +24,10 @@ export default function App() {
   const chapter = useCosmos((s) => s.chapter);
   const setJourneyActive = useCosmos((s) => s.setJourneyActive);
   const simulatorOpen = useCosmos((s) => s.simulatorOpen);
+  const explorationOpen = useCosmos((s) => s.explorationOpen);
 
   useEffect(() => {
-    if (simulatorOpen) setJourneyActive(false);
+    if (simulatorOpen || explorationOpen) setJourneyActive(false);
     else {
       const journey = document.getElementById('journey');
       if (journey) {
@@ -33,7 +35,7 @@ export default function App() {
         setJourneyActive(r.top < window.innerHeight && r.bottom > 0);
       }
     }
-  }, [simulatorOpen, setJourneyActive]);
+  }, [simulatorOpen, explorationOpen, setJourneyActive]);
 
   useEffect(() => {
     setReduced(reduced);
@@ -91,6 +93,12 @@ export default function App() {
       {simulatorOpen && (
         <Suspense fallback={null}>
           <SpaceflightSimulator />
+        </Suspense>
+      )}
+
+      {explorationOpen && (
+        <Suspense fallback={null}>
+          <PlanetaryExploration />
         </Suspense>
       )}
 

@@ -25,6 +25,28 @@
 - Measurement tools: distance, angle, time dilation approximations.
 - Shareable experiment states via URL.
 
+## V1.4 — Planetary Surface Exploration (implemented)
+
+- Five explorable planetary surfaces with procedural terrain.
+- Cinematic landing sequence connected to the simulator.
+- Astronaut and rover exploration, scanner, missions, map, HUD.
+
+## V1.4.1 — Planetary Realism, Performance & Physics (implemented)
+
+- Chunked terrain with shared height function and level-of-detail resolution.
+- Procedural project-owned albedo and normal textures.
+- Body-specific geology, lighting, haze and sky objects.
+- Animated astronaut limbs and animated rover wheels, steering and suspension.
+- Entry glow, landing leg deployment and dust effects.
+- Scanner analysis, environmental readings and persistent discovery journal.
+- Low, Medium, High and Ultra presets with adaptive render scale.
+- Procedural exploration audio that respects airless bodies.
+
+## V1.7 — Terrain streaming (planned)
+
+- Stream chunks around the player instead of a fixed 200 × 200 patch.
+- Add screen-space ambient occlusion and bloom as optional Ultra effects.
+
 ## V1.4 — Navigation and accessibility
 
 - Keyboard-first navigation across all modules.

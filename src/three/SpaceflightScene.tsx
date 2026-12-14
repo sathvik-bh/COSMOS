@@ -5,9 +5,10 @@ import { SHIPS, stepShip, emptyInput, type ShipClass, type FlightMode, type Inpu
 import { DESTINATIONS, destinationById } from '../simulator/destinations';
 import { planets } from '../data/planets';
 import { Starfield } from './Starfield';
+import type { Quality } from '../lib/quality';
 
 type Props = {
-  quality: 'low' | 'medium' | 'high';
+  quality: Quality;
   reduced: boolean;
   shipClass: ShipClass;
   flightMode: FlightMode;

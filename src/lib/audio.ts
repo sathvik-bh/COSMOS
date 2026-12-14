@@ -2,6 +2,7 @@
  * Procedural ambient audio with the Web Audio API. No files are loaded, so
  * everything here is generated at runtime and licensed with the project.
  * Audio never starts before a user gesture, and it is muted by default.
+ * Airless bodies never get an external wind loop: only suit-borne sound.
  */
 
 type Nodes = {
@@ -9,6 +10,10 @@ type Nodes = {
   master: GainNode;
   droneGain: GainNode;
   noiseGain: GainNode;
+  windGain: GainNode;
+  engineGain: GainNode;
+  engineOsc: OscillatorNode;
+  engineFilter: BiquadFilterNode;
 };
 
 let nodes: Nodes | null = null;
@@ -63,8 +68,9 @@ function build() {
     lfo.start();
   });
 
+  const noiseBuffer = createNoise(ctx);
   const noise = ctx.createBufferSource();
-  noise.buffer = createNoise(ctx);
+  noise.buffer = noiseBuffer;
   noise.loop = true;
   const noiseFilter = ctx.createBiquadFilter();
   noiseFilter.type = 'bandpass';
@@ -75,8 +81,51 @@ function build() {
   noise.connect(noiseFilter).connect(noiseGain).connect(master);
   noise.start();
 
-  nodes = { ctx, master, droneGain, noiseGain };
+  // Atmospheric wind loop. Starts silent.
+  const wind = ctx.createBufferSource();
+  wind.buffer = noiseBuffer;
+  wind.loop = true;
+  const windFilter = ctx.createBiquadFilter();
+  windFilter.type = 'lowpass';
+  windFilter.frequency.value = 480;
+  const windGain = ctx.createGain();
+  windGain.gain.value = 0;
+  wind.connect(windFilter).connect(windGain).connect(master);
+  wind.start();
+
+  // Rover motor: a low oscillator plus a soft filtered saw.
+  const engineOsc = ctx.createOscillator();
+  engineOsc.type = 'sawtooth';
+  engineOsc.frequency.value = 42;
+  const engineFilter = ctx.createBiquadFilter();
+  engineFilter.type = 'lowpass';
+  engineFilter.frequency.value = 320;
+  const engineGain = ctx.createGain();
+  engineGain.gain.value = 0;
+  engineOsc.connect(engineFilter).connect(engineGain).connect(master);
+  engineOsc.start();
+
+  nodes = { ctx, master, droneGain, noiseGain, windGain, engineGain, engineOsc, engineFilter };
   return nodes;
+}
+
+function burst(freq: number, q: number, gainValue: number, duration: number, type: BiquadFilterType = 'bandpass') {
+  if (!nodes || muted) return;
+  const { ctx, master } = nodes;
+  const src = ctx.createBufferSource();
+  src.buffer = createNoise(ctx);
+  const filter = ctx.createBiquadFilter();
+  filter.type = type;
+  filter.frequency.value = freq;
+  filter.Q.value = q;
+  const gain = ctx.createGain();
+  src.connect(filter).connect(gain).connect(master);
+  const t = ctx.currentTime;
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.linearRampToValueAtTime(gainValue, t + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+  src.start(t);
+  src.stop(t + duration + 0.02);
 }
 
 export const audio = {
@@ -124,23 +173,47 @@ export const audio = {
   /** A filtered sweep used at chapter changes. */
   whoosh() {
     if (!nodes || muted) return;
-    const { ctx, master } = nodes;
-    const src = ctx.createBufferSource();
-    src.buffer = createNoise(ctx);
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.Q.value = 1.2;
-    const gain = ctx.createGain();
-    src.connect(filter).connect(gain).connect(master);
-    const t = ctx.currentTime;
-    filter.frequency.setValueAtTime(180, t);
-    filter.frequency.exponentialRampToValueAtTime(2600, t + 0.5);
-    filter.frequency.exponentialRampToValueAtTime(240, t + 1.3);
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.linearRampToValueAtTime(0.16, t + 0.18);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.5);
-    src.start(t);
-    src.stop(t + 1.6);
+    burst(1400, 1.2, 0.16, 1.4);
+  },
+  /** Atmospheric wind. Airless bodies call this with false. */
+  setAmbientWind(on: boolean, strength = 0.35) {
+    if (!nodes) return;
+    const t = nodes.ctx.currentTime;
+    nodes.windGain.gain.cancelScheduledValues(t);
+    nodes.windGain.gain.linearRampToValueAtTime(on ? strength * 0.12 : 0, t + 1.2);
+  },
+  /** Rover engine. `speed` is 0–1. */
+  setRoverEngine(on: boolean, speed = 0) {
+    if (!nodes) return;
+    const t = nodes.ctx.currentTime;
+    nodes.engineGain.gain.cancelScheduledValues(t);
+    nodes.engineGain.gain.linearRampToValueAtTime(on ? 0.05 + speed * 0.08 : 0, t + 0.15);
+    nodes.engineOsc.frequency.cancelScheduledValues(t);
+    nodes.engineOsc.frequency.linearRampToValueAtTime(38 + speed * 46, t + 0.15);
+    nodes.engineFilter.frequency.linearRampToValueAtTime(220 + speed * 420, t + 0.15);
+  },
+  footstep(surface: 'dust' | 'rock' | 'ice' | 'haze' = 'dust') {
+    if (!nodes || muted) return;
+    const freq = surface === 'ice' ? 2100 : surface === 'rock' ? 900 : 420;
+    burst(freq, 1.4, 0.06, 0.09);
+    if (surface !== 'ice') burst(120, 1, 0.03, 0.12, 'lowpass');
+  },
+  scanner() {
+    if (!nodes || muted) return;
+    this.blip(880);
+    window.setTimeout(() => this.blip(1320), 110);
+  },
+  landingThruster() {
+    if (!nodes || muted) return;
+    burst(180, 0.7, 0.2, 1.6, 'lowpass');
+  },
+  touchdown() {
+    if (!nodes || muted) return;
+    burst(70, 0.8, 0.28, 0.7, 'lowpass');
+  },
+  impact() {
+    if (!nodes || muted) return;
+    burst(90, 0.9, 0.18, 0.35, 'lowpass');
   },
   get running() {
     return started;

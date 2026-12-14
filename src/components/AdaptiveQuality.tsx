@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import type { Quality } from '../lib/quality';
 import { useCosmos } from '../store';
 
-const ORDER: Quality[] = ['low', 'medium', 'high'];
+const ORDER: Quality[] = ['low', 'medium', 'high', 'ultra'];
 
 /**
  * Samples the real frame rate in 1.6 s windows. In auto mode it drops a tier

@@ -1,4 +1,4 @@
-# COSMOS — Beyond the Observable Universe (V1.3)
+# COSMOS — Beyond the Observable Universe (V1.4.1)
 
 An interactive, scroll-driven 3D journey from Earth to the edge of the observable
 universe. Built with React, TypeScript, Three.js (React Three Fiber), GSAP
@@ -59,6 +59,24 @@ Frame rate on a real GPU was **not** measured. The automated browser used
 software WebGL (SwiftShader) and reported about 13 fps, which says nothing
 about a real graphics card. The quality tiers and particle budgets are the
 levers if a device struggles; auto mode uses the measured frame rate.
+
+## Server-side camelRun agent check
+
+`scripts/camelrun-agent.ts` checks a Claude Managed Agents session against camelRun
+(`https://run.camelai.com/anthropic`, beta `managed-agents-2026-04-01`). It creates a
+cloud environment, an agent and a session, requires an `agent.message` and a clean
+idle for the first message, then sends a follow-up in the same session. It is
+server-side only: the browser build never imports it.
+
+```bash
+CAMELRUN_API_KEY=cr_live_...   # camelRun tenant key, never commit it
+npm run camelrun:check         # Node 22.18+ or 24: runs the TypeScript file directly
+```
+
+Set `CAMELRUN_MODEL` to ask for another model; the default is `claude-sonnet-5-5`.
+
+`CAMELRUN_API_KEY` is declared, empty, in `.env.example`. Without it the script
+stops with a message and makes no request.
 
 ## Deployment
 
@@ -194,6 +212,39 @@ A playable 3D flight module reachable from module navigation.
 - Lazy-loaded; adaptive quality; FPS diagnostic.
 - Simplified educational physics; artistic distance compression; hyperspace is fictional.
 
+## Planetary Exploration (V1.4.1)
+
+A playable surface exploration module reachable from module navigation or by
+landing from the Spaceflight Simulator.
+
+- Five bodies: Moon, Mars, Mercury, Titan, Europa. Scientifically inspired
+  simulations, not exact geographical reconstructions.
+- Chunked, seeded procedural terrain (5×5 chunks) with level-of-detail
+  resolution, craters, ridges, valleys, dunes, ice fractures and instanced rocks.
+  Chunks share one height function, so their edges match exactly.
+- Procedural albedo and normal textures generated in code, so every texture is
+  owned by the project. No third-party image assets are used.
+- Body-specific lighting, fog, haze, sun direction, sky objects and geology.
+- Animated astronaut: walk/run swing, air pose, helmet and reflective visor,
+  backpack, terrain tilt, flashlight.
+- Six-wheel rover: wheel spin, steering, slope physics, suspension tilt,
+  acceleration, braking, reverse, chase/cockpit cameras and headlights.
+- Dust particles for movement and touchdown on bodies with loose material.
+- Cinematic landing with atmospheric entry glow, deployable legs, dust burst and
+  skip, abort and reduced-motion alternatives.
+- Scientific scanner with material analysis, environmental readings and a
+  persistent discovery journal. Missions are body-specific.
+- Four graphics presets: Low, Medium, High and Ultra, with automatic quality and
+  adaptive internal render scale.
+- Surface HUD, local map, mobile touch controls.
+- Audio is procedural and muted by default. Airless bodies never get an external
+  wind loop.
+
+Controls: W/A/S/D move · Mouse look · Space jump · Shift sprint · E interact ·
+C camera · F flashlight · L headlights · M map · R return to spacecraft ·
+Esc release the mouse. Rover: W accelerate · S brake/reverse · A/D steer ·
+Space handbrake · C camera · L headlights · E exit.
+
 ## Known limitations
 
 - Planet orbits and sizes are compressed for legibility. Relative scale is
@@ -205,5 +256,13 @@ A playable 3D flight module reachable from module navigation.
   It is stable and genuinely integrated, not a recorded animation.
 - Audio is procedural; it is intentionally sparse. Browsers require the user
   gesture described above before sound can start.
-- No automated browser tests are part of the build; the visual check was done
-  with Playwright screenshots at chapter checkpoints.
+- The terrain is a 200 × 200 unit chunked patch. It does not stream new chunks
+  as the player crosses the edge; the distant ridge ring and fog hide the border.
+- Post-processing is limited to ACES tone mapping, renderer shadows and a CSS
+  colour grade/vignette. Screen-space ambient occlusion and bloom are not
+  implemented.
+- Automated browser tests cover the production smoke path, all five surfaces,
+  the main panels and the mobile controls. Rover and physics behaviour still
+  need manual play-testing for feel.
+- Performance numbers reported in the changelog come from the automated
+  software-rendered browser. They do not represent a real GPU.

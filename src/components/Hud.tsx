@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { chapters } from '../content';
 import { audio } from '../lib/audio';
-import { QUALITY_LABEL } from '../lib/quality';
+import { QUALITY_LABEL, SURFACE_QUALITIES } from '../lib/quality';
 import { goTo, goToChapter, scrollState } from '../lib/scroll';
 import { useCosmos } from '../store';
 import type { Quality } from '../lib/quality';
@@ -330,8 +330,8 @@ export function Hud() {
 
             <div className="mt-4">
               <p className="mono text-[0.5rem] text-dust/60">Graphics quality</p>
-              <div className="mt-2 grid grid-cols-4 gap-1" role="group" aria-label="Graphics quality">
-                {(['low', 'medium', 'high'] as Quality[]).map((q) => (
+              <div className="mt-2 grid grid-cols-5 gap-1" role="group" aria-label="Graphics quality">
+                {SURFACE_QUALITIES.map((q: Quality) => (
                   <button
                     key={q}
                     type="button"

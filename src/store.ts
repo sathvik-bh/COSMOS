@@ -57,6 +57,12 @@ type CosmosState = {
   simulatorOpen: boolean;
   setSimulatorOpen: (v: boolean) => void;
 
+  /* Planetary exploration */
+  explorationOpen: boolean;
+  setExplorationOpen: (v: boolean) => void;
+  landingBody: string | null;
+  setLandingBody: (v: string | null) => void;
+
   reduced: boolean;
   setReduced: (v: boolean) => void;
 };
@@ -108,6 +114,11 @@ export const useCosmos = create<CosmosState>((set) => ({
 
   simulatorOpen: false,
   setSimulatorOpen: (v) => set({ simulatorOpen: v }),
+
+  explorationOpen: false,
+  setExplorationOpen: (v) => set({ explorationOpen: v }),
+  landingBody: null,
+  setLandingBody: (v) => set({ landingBody: v }),
 
   reduced: false,
   setReduced: (v) => set({ reduced: v }),

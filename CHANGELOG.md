@@ -1,5 +1,47 @@
 # Changelog
 
+## V1.4.1 — December 2026
+
+### Added
+- Chunked 5×5 terrain with shared height function and no chunk seams.
+- Procedural albedo and normal textures for every body (project-owned).
+- Body-specific geology: ridges, valleys, dunes, ice fractures, distant ridges.
+- Animated astronaut limbs, helmet visor, backpack and terrain tilt.
+- Rover wheel spin, steering, suspension tilt, slope physics, headlights and
+  cockpit/chase cameras.
+- Atmospheric entry glow, landing leg deployment and touchdown dust.
+- Dust particle trail pool with quality-based limits.
+- Scanner analysis, environmental readings and persistent discovery journal.
+- Body-specific mission lists and progress bar.
+- Ultra graphics preset, adaptive internal render scale and off-screen render
+  suspension.
+- Procedural footstep, rover motor, scanner, landing and wind audio. Airless
+  bodies have no external wind loop.
+- Additional unit tests for terrain normal, landmarks, materials, missions and
+  quality tiers.
+- Playwright coverage for all five surfaces, scientific panels, rover controls
+  and mobile controls.
+
+### Changed
+- Quality type now includes `ultra` across the app.
+- Planetary scene rewritten to use chunk geometry, texture disposal and shared
+  materials.
+- Version raised to 1.4.1.
+
+## V1.4 — December 2026
+
+### Added
+- Planetary Exploration module: five bodies (Moon, Mars, Mercury, Titan, Europa).
+- Seeded procedural terrain, craters, rocks, samples, waypoints.
+- Cinematic landing sequence with skip/abort/reduced-motion.
+- Astronaut movement, first/third person cameras, terrain collision, recovery.
+- Driveable six-wheel rover with enter/exit.
+- Scientific scanner and local discovery log.
+- Exploration missions stored in localStorage.
+- Surface HUD, local map, mobile touch controls.
+- Unit tests for terrain generation.
+- Playwright smoke coverage for planetary exploration.
+
 ## V1.3 — December 2026
 
 ### Added

@@ -10,12 +10,12 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: 0,
-  timeout: 120_000,
+  timeout: 180_000,
   expect: { timeout: 20_000 },
   reporter: [['list']],
   use: {
     baseURL: 'http://127.0.0.1:4319',
-    trace: 'retain-on-failure',
+    trace: 'off',
     screenshot: 'only-on-failure',
     // The test machine may have no GPU. Software WebGL keeps the scenes running.
     launchOptions: { args: ['--enable-unsafe-swiftshader'] },

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Beaker, BookOpen, Compass, Rocket, Settings as SettingsIcon, Sun, X } from 'lucide-react';
+import { Beaker, BookOpen, Compass, Globe, Rocket, Settings as SettingsIcon, Sun, X } from 'lucide-react';
 import { useCosmos } from '../store';
 import { goTo, goToChapter } from '../lib/scroll';
 import { audio } from '../lib/audio';
@@ -24,6 +24,7 @@ export function CosmosNav() {
   const select = useCosmos((s) => s.select);
   const setSettingsOpen = useCosmos((s) => s.setSettingsOpen);
   const setSimulatorOpen = useCosmos((s) => s.setSimulatorOpen);
+  const setExplorationOpen = useCosmos((s) => s.setExplorationOpen);
 
   useEffect(() => {
     if (!open) return;
@@ -81,6 +82,17 @@ export function CosmosNav() {
       run: () => {
         setSimulatorOpen(true);
         audio.blip(700);
+      },
+    },
+    {
+      id: 'exploration',
+      label: 'Planetary Exploration',
+      hint: 'Land on and explore planetary surfaces.',
+      icon: Globe,
+      status: 'live',
+      run: () => {
+        setExplorationOpen(true);
+        audio.blip(720);
       },
     },
     {

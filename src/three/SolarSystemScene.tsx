@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { planets, sun } from '../data/planets';
 import { useCosmos } from '../store';
 import { glowTexture } from './sprites';
+import type { Quality } from '../lib/quality';
 
 const TEXTURE_URLS = [
   ...planets.map((p) => p.texture),
@@ -67,7 +68,7 @@ export function SolarSystemScene({
   quality,
   reduced,
 }: {
-  quality: 'low' | 'medium' | 'high';
+  quality: Quality;
   reduced: boolean;
 }) {
   const textures = useTexture(TEXTURE_URLS);

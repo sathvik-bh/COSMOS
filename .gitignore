@@ -1,8 +1,7 @@
-node_modules
-dist
-shots
-test-results
-playwright-report
-blob-report
-.DS_Store
-*.local
+node_modules/
+dist/
+test-results/
+playwright-report/
+.env
+.env.local
+.freebuff/
